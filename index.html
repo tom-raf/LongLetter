@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>The Long Letter</title>
+<link rel="preload" href="assets/fonts/ibm-plex-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+<script>document.documentElement.dataset.theme = localStorage.getItem('ll:theme') || 'dark';</script>
+</head>
+<body>
+
+<header class="bar">
+  <span class="title">The Long Letter</span>
+  <div class="tools">
+    <span class="meta" id="meta"></span>
+    <div class="switch" role="group" aria-label="Look">
+      <button type="button" data-set-theme="dark">dark</button>
+      <button type="button" data-set-theme="paper">paper</button>
+    </div>
+    <button type="button" class="btn hidden" id="print">print</button>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+
+<main id="gate" class="gate hidden">
+  <div class="envelope" aria-hidden="true"><div class="seal">L</div></div>
+  <form id="gate-form">
+    <h1>A letter for you</h1>
+    <label for="pw">Enter the word we agreed on to open it</label>
+    <input class="field" id="pw" type="password" autocomplete="current-password" required>
+    <button class="btn primary" type="submit" id="open">Open the letter</button>
+    <label class="remember"><input type="checkbox" id="remember" checked> Remember me on this device</label>
+    <p class="error" id="gate-error" role="alert"></p>
+  </form>
+  <a class="small" href="write.html">I am the author</a>
+</main>
+
+<main id="reader" class="page hidden">
+  <article class="sheet" id="sheet">
+    <div class="ribbon" aria-hidden="true"></div>
+    <p class="salutation">Dear friend,</p>
+    <div id="entries"></div>
+    <p class="end">to be continued</p>
+  </article>
+</main>
+
+<nav class="rail hidden" id="rail" aria-label="Months">
+  <h2>entries</h2>
+  <ol id="months"></ol>
+</nav>
+
+<button type="button" class="pill hidden" id="pill"></button>
+
+<script src="assets/crypto.js"></script>
+<script src="assets/reader.js"></script>
+</body>
+</html>

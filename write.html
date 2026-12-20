@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>The Long Letter · Author</title>
+<link rel="stylesheet" href="assets/style.css">
+<script>document.documentElement.dataset.theme = localStorage.getItem('ll:theme') || 'dark';</script>
+<style>
+.wrap { max-width: 1280px; margin: 0 auto; padding: 32px 24px 80px; }
+.panel { max-width: 520px; margin: 40px auto; display: flex; flex-direction: column; gap: 14px; font-family: var(--ui-font); font-size: 15px; }
+.panel h1, .cols h1 { margin: 0; font-weight: 400; font-size: 26px; color: var(--heading); font-family: var(--body-font); }
+.panel label { color: var(--dim); display: flex; flex-direction: column; gap: 6px; }
+.panel .field { text-align: left; font-size: 15px; font-family: var(--ui-font); }
+.panel .hint { color: var(--dim); font-size: 14px; line-height: 1.5; margin: 0; }
+.cols { display: flex; flex-wrap: wrap; gap: 32px; }
+.col { flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.col-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-family: var(--ui-font); font-size: 14px; color: var(--dim); }
+textarea.compose { min-height: 460px; resize: vertical; padding: 32px 36px; border: 1px solid var(--line); background: var(--sheet); color: var(--text); font-family: var(--body-font); font-size: 19px; line-height: 1.75; box-shadow: var(--sheet-shadow); }
+.actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-family: var(--ui-font); font-size: 14px; color: var(--dim); }
+.actions .btns { display: flex; gap: 10px; }
+.preview { background: var(--sheet); border: 1px solid var(--line); padding: 32px 36px 32px 112px; font-size: 17px; line-height: 1.7; min-height: 460px; }
+.preview .entry.old { opacity: 0.6; }
+.preview .entry.is-new { background: var(--soft); outline: 8px solid var(--soft); }
+.status { font-family: var(--ui-font); font-size: 14px; min-height: 1.4em; margin: 0; }
+.status.ok { color: #3E9A5C; }
+.status.bad { color: #E5484D; }
+@media (max-width: 720px) { .preview { padding: 24px; } textarea.compose { padding: 20px; min-height: 320px; } }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <span class="title">The Long Letter · author</span>
+  <div class="tools">
+    <div class="switch" role="group" aria-label="Look">
+      <button type="button" data-set-theme="dark">dark</button>
+      <button type="button" data-set-theme="paper">paper</button>
+    </div>
+    <button type="button" class="btn" id="settings-btn">settings</button>
+  </div>
+</header>
+
+<!-- 1. GitHub connection -->
+<section class="panel hidden" id="connect">
+  <h1>Connect to GitHub</h1>
+  <p class="hint">This page saves new entries straight into your repository. It needs a fine-grained GitHub token with <strong>Contents: read and write</strong> on this one repository only. The token stays in this browser.</p>
+  <label>Repository (owner/name)<input class="field" id="repo" placeholder="tom-raf/LongLetter" autocomplete="off"></label>
+  <label>Branch<input class="field" id="branch" value="main" autocomplete="off"></label>
+  <label>Token<input class="field" id="token" type="password" autocomplete="off"></label>
+  <button class="btn primary" id="connect-save" type="button">Save and continue</button>
+  <p class="status" id="connect-status" role="status"></p>
+</section>
+
+<!-- 2a. First time: choose the reader password -->
+<section class="panel hidden" id="setup">
+  <h1>Start the letter</h1>
+  <p class="hint">There is no letter yet. Choose the word your reader will type to open it. You cannot change it later without starting over, so pick one you can share safely.</p>
+  <label>Password<input class="field" id="new-pw" type="password" autocomplete="new-password"></label>
+  <label>Again<input class="field" id="new-pw2" type="password" autocomplete="new-password"></label>
+  <button class="btn primary" id="setup-go" type="button">Create the letter</button>
+  <p class="status" id="setup-status" role="status"></p>
+</section>
+
+<!-- 2b. Unlock -->
+<section class="panel hidden" id="unlock">
+  <h1>Unlock the letter</h1>
+  <label>Letter password<input class="field" id="pw" type="password" autocomplete="current-password"></label>
+  <button class="btn primary" id="unlock-go" type="button">Unlock</button>
+  <p class="status" id="unlock-status" role="status"></p>
+</section>
+
+<!-- 3. Write -->
+<main class="wrap hidden" id="write">
+  <div class="cols">
+    <section class="col">
+      <div class="col-head"><h1>Add to the letter</h1><span id="today"></span></div>
+      <label for="text" class="hint" style="font-family: var(--ui-font); font-size: 14px; color: var(--dim)">Write as if you are carrying on from the last line. Blank lines start new paragraphs. *italic* and **bold** work.</label>
+      <textarea class="compose" id="text"></textarea>
+      <div class="actions">
+        <span id="count">0 words · draft saved on this device</span>
+        <div class="btns"><button class="btn primary" id="add" type="button">Add to the letter</button></div>
+      </div>
+      <p class="status" id="write-status" role="status"></p>
+    </section>
+    <section class="col">
+      <div class="col-head"><span>How it will join the letter</span></div>
+      <div class="preview" id="preview"></div>
+    </section>
+  </div>
+</main>
+
+<script src="assets/crypto.js"></script>
+<script src="assets/write.js"></script>
+</body>
+</html>
