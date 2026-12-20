@@ -136,7 +136,7 @@
     if (!entries.length) {
       const s = document.createElement('p');
       s.className = 'salutation';
-      s.textContent = 'Dear friend,';
+      s.textContent = 'Dear Ayo,';
       p.appendChild(s);
     }
     if (text.trim()) p.appendChild(entryHTML({ date: new Date().toISOString(), text }, 'is-new'));
