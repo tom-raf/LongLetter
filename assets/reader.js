@@ -68,14 +68,14 @@
         box.appendChild(marker);
       }
       if (isNew) newCount++;
-      const d = LL.dateLabels(e.date);
+      const d = LL.dateLabels(e.local);
       const el = document.createElement('section');
       el.className = 'entry' + (isNew ? ' is-new' : '');
       el.id = 'e-' + e.id;
       el.innerHTML = '<span class="date"><span class="d-paper"></span><span class="d-dark"></span></span>' + LL.render(e.text);
       el.querySelector('.d-paper').textContent = d.paper;
       el.querySelector('.d-dark').textContent = d.dark;
-      el.querySelector('.date').title = new Date(e.date).toLocaleString();
+      el.querySelector('.date').title = d.full;
       box.appendChild(el);
       if (!months.has(d.month)) months.set(d.month, { id: el.id, el, count: 0, fresh: 0 });
       months.get(d.month).count++;
@@ -86,10 +86,8 @@
 
     // Header text
     if (entries.length) {
-      const first = new Date(entries[0].date);
-      const firstText = root.dataset.theme === 'dark'
-        ? entries[0].date.slice(0, 10)
-        : first.getDate() + ' ' + first.toLocaleString('en-GB', { month: 'long' }) + ' ' + first.getFullYear();
+      const first = LL.dateLabels(entries[0].local);
+      const firstText = root.dataset.theme === 'dark' ? first.day : first.long;
       $('meta').textContent = 'since ' + firstText + ' · ' + entries.length + (entries.length === 1 ? ' entry' : ' entries');
     }
 

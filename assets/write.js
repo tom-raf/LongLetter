@@ -116,7 +116,7 @@
   }
 
   function entryHTML(e, cls) {
-    const d = LL.dateLabels(e.date);
+    const d = LL.dateLabels(e.local);
     const sec = document.createElement('section');
     sec.className = 'entry ' + cls;
     sec.innerHTML = '<span class="date"><span class="d-paper"></span><span class="d-dark"></span></span>' + LL.render(e.text || ' ');
@@ -139,7 +139,7 @@
       s.textContent = 'Dear Ayo,';
       p.appendChild(s);
     }
-    if (text.trim()) p.appendChild(entryHTML({ date: new Date().toISOString(), text }, 'is-new'));
+    if (text.trim()) p.appendChild(entryHTML({ local: LL.localStamp(new Date()), text }, 'is-new'));
   }
   $('text').addEventListener('input', updatePreview);
 
@@ -151,10 +151,11 @@
     try {
       const { letter, sha } = await readLetter(); // re-read so nothing is lost
       const now = new Date();
+      const local = LL.localStamp(now);
       const id = now.toISOString().replace(/[-:.]/g, '').slice(0, 15) + Math.random().toString(36).slice(2, 6);
-      const box = await LL.encryptText(key, JSON.stringify({ date: now.toISOString(), text }));
+      const box = await LL.encryptText(key, JSON.stringify({ date: now.toISOString(), local, text }));
       letter.entries.push({ id, ...box });
-      await writeLetter(letter, sha, 'Add to the letter, ' + now.toISOString().slice(0, 10));
+      await writeLetter(letter, sha, 'Add to the letter, ' + local.slice(0, 10));
       entries = await LL.decryptEntries(letter, key);
       $('text').value = '';
       updatePreview();

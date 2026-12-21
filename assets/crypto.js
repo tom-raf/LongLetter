@@ -8,6 +8,8 @@ const LL = (() => {
   const dec = new TextDecoder();
   const KEY_STORE = 'll:key';
   const CHECK_TEXT = 'the-long-letter';
+  // Early pieces were saved without the author's local time. They were written in the UK.
+  const OLD_ENTRY_ZONE = 'Europe/London';
 
   const toB64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
   const fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -55,7 +57,7 @@ const LL = (() => {
     const out = [];
     for (const e of letter.entries) {
       const data = JSON.parse(await decryptText(key, e));
-      out.push({ id: e.id, date: data.date, text: data.text });
+      out.push({ id: e.id, date: data.date, local: data.local || localStamp(new Date(data.date), OLD_ENTRY_ZONE), text: data.text });
     }
     out.sort((a, b) => (a.date < b.date ? -1 : 1));
     return out;
@@ -95,12 +97,27 @@ const LL = (() => {
   }
 
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  function dateLabels(iso) {
-    const d = new Date(iso);
-    const dd = String(d.getDate()).padStart(2, '0');
-    const mm = String(d.getMonth() + 1).padStart(2, '0');
-    return { paper: d.getDate() + ' ' + MONTHS[d.getMonth()], dark: dd + '.' + mm, month: d.getFullYear() + '-' + mm };
+  const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+  // The author's clock when a piece is added, as 'YYYY-MM-DDTHH:MM'. It is saved
+  // with the piece, so every reader sees the author's day whatever their time zone.
+  function localStamp(d, timeZone) {
+    const p = {};
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+    }).formatToParts(d).forEach((x) => { p[x.type] = x.value; });
+    return p.year + '-' + p.month + '-' + p.day + 'T' + p.hour + ':' + p.minute;
   }
 
-  return { encryptText, unlock, newLetter, decryptEntries, saveKey, loadKey, forgetKey, fetchLetter, render, dateLabels, MONTHS };
+  // Takes a localStamp string. Never convert it with new Date(): that brings back
+  // the reader's time zone.
+  function dateLabels(local) {
+    const [day, time] = local.split('T');
+    const [y, mm, dd] = day.split('-');
+    const m = Number(mm) - 1;
+    const long = Number(dd) + ' ' + MONTHS_LONG[m] + ' ' + y;
+    return { paper: Number(dd) + ' ' + MONTHS[m], dark: dd + '.' + mm, month: y + '-' + mm, day, long, full: long + ', ' + time };
+  }
+
+  return { encryptText, unlock, newLetter, decryptEntries, saveKey, loadKey, forgetKey, fetchLetter, render, localStamp, dateLabels, MONTHS };
 })();

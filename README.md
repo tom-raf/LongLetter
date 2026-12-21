@@ -31,6 +31,7 @@ One long letter that keeps growing. The author adds short pieces, and readers se
 
 ## Reader features
 
+- Each piece shows the author's date, the same for every reader in any time zone
 - Dark / paper switch, saved per device
 - "New since your last visit" line and a *Jump to new entries* button
 - Reading progress line, and *Continue where you left off*
