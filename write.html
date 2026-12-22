@@ -26,6 +26,21 @@ textarea.compose { min-height: 460px; resize: vertical; padding: 32px 36px; bord
 .status { font-family: var(--ui-font); font-size: 14px; min-height: 1.4em; margin: 0; }
 .status.ok { color: #3E9A5C; }
 .status.bad { color: #E5484D; }
+/* Both boxes fit in the window and scroll inside, so you can write and see the result together. */
+.preview { overflow-y: auto; overscroll-behavior: contain; }
+@media (min-width: 721px) {
+  #write { height: calc(100vh - 56px); min-height: 640px; padding-bottom: 24px; }
+  .cols { height: 100%; flex-direction: column; flex-wrap: nowrap; gap: 20px; }
+  .col { flex: 3 1 0; min-height: 0; }
+  .col + .col { flex-grow: 2; }
+  textarea.compose, .preview { flex: 1 1 0; min-height: 0; resize: none; }
+}
+@media (min-width: 1040px) {
+  #write { min-height: 480px; }
+  .cols { flex-direction: row; gap: 32px; }
+  .col + .col { flex-grow: 3; }
+}
+@media (max-width: 720px) { .preview { min-height: 0; max-height: 60vh; } }
 @media (max-width: 720px) { .preview { padding: 24px; } textarea.compose { padding: 20px; min-height: 320px; } }
 </style>
 </head>
@@ -87,7 +102,7 @@ textarea.compose { min-height: 460px; resize: vertical; padding: 32px 36px; bord
     </section>
     <section class="col">
       <div class="col-head"><span>How it will join the letter</span></div>
-      <div class="preview" id="preview"></div>
+      <div class="preview" id="preview" tabindex="0" role="region" aria-label="Preview"></div>
     </section>
   </div>
 </main>
@@ -109,6 +124,6 @@ textarea.compose { min-height: 460px; resize: vertical; padding: 32px 36px; bord
 
 <script src="assets/crypto.js?v=6"></script>
 <script src="assets/comments.js?v=6"></script>
-<script src="assets/write.js?v=6"></script>
+<script src="assets/write.js?v=7"></script>
 </body>
 </html>

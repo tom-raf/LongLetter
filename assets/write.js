@@ -118,12 +118,49 @@
     return sec;
   }
 
+  // Marks the cursor's place in the text, so the preview can scroll to it.
+  // The mark goes after the last letter or star before the cursor. There it
+  // cannot split a paragraph or break *italic* and **bold**.
+  const MARK = '\uE000';
+  function withMark(text, pos) {
+    while (pos > 0 && /\s/.test(text[pos - 1])) pos--;
+    if (pos === 0) pos = text.search(/\S/);
+    while (text[pos] === '*') pos++;
+    return text.slice(0, pos) + MARK + text.slice(pos);
+  }
+
+  // Swaps the mark for an empty element and returns it.
+  function takeMark(el) {
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      const at = walk.currentNode.data.indexOf(MARK);
+      if (at < 0) continue;
+      const rest = walk.currentNode.splitText(at);
+      rest.deleteData(0, MARK.length);
+      const spot = document.createElement('span');
+      rest.before(spot);
+      return spot;
+    }
+    return null;
+  }
+
+  // Scrolls only the preview box, and only when the spot is near an edge or out of sight.
+  function follow(p, spot) {
+    if (!spot) { p.scrollTop = p.scrollHeight; return; }
+    const box = p.getBoundingClientRect();
+    const at = spot.getBoundingClientRect();
+    const room = Math.min(72, box.height / 4);
+    if (at.bottom > box.bottom - room) p.scrollTop += at.bottom - (box.bottom - room);
+    else if (at.top < box.top + room) p.scrollTop -= box.top + room - at.top;
+  }
+
   function updatePreview() {
     const text = $('text').value;
     const words = text.trim() ? text.trim().split(/\s+/).length : 0;
     $('count').textContent = words + (words === 1 ? ' word' : ' words') + ' · draft saved on this device';
     localStorage.setItem(DRAFT, text);
     const p = $('preview');
+    const top = p.scrollTop;
     p.innerHTML = '';
     entries.slice(-2).forEach((e) => p.appendChild(entryHTML(e, 'old')));
     if (!entries.length) {
@@ -132,9 +169,20 @@
       s.textContent = 'Dear Ayo,';
       p.appendChild(s);
     }
-    if (text.trim()) p.appendChild(entryHTML({ local: LL.localStamp(new Date()), text }, 'is-new'));
+    let spot = null;
+    if (text.trim()) {
+      const el = entryHTML({ local: LL.localStamp(new Date()), text: withMark(text, $('text').selectionEnd) }, 'is-new');
+      spot = takeMark(el);
+      p.appendChild(el);
+    }
+    p.scrollTop = top;
+    follow(p, spot);
   }
   $('text').addEventListener('input', updatePreview);
+  // Clicking or moving to another part of the text brings the preview there too.
+  document.addEventListener('selectionchange', () => {
+    if (document.activeElement === $('text')) updatePreview();
+  });
 
   $('add').addEventListener('click', async () => {
     const text = $('text').value.trim();
