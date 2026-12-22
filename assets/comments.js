@@ -9,6 +9,7 @@ const LLComments = (() => {
   const FILE = 'comments.json';
   const CACHE = 'll:comments';
   const SEEN = 'll:commentsSeen';
+  const SHOWN = 'll:commentsShown';
   const DRAFT = 'll:commentDraft:';
   const TIMEOUT = 30000;
 
@@ -143,6 +144,31 @@ const LLComments = (() => {
       return b;
     }
 
+    // The button at the top shows or hides every comment. Until it is used, comments
+    // show where there is a margin for them, and stay closed on small screens.
+    const wide = matchMedia('(min-width: 1280px)');
+    const allButtons = document.querySelectorAll('.c-all');
+    const chosen = localStorage.getItem(SHOWN);
+    let shown = chosen ? chosen === 'yes' : wide.matches;
+
+    function updateAll() {
+      document.body.classList.toggle('comments-hidden', !shown && comments.size > 0);
+      allButtons.forEach((b) => {
+        b.textContent = shown ? 'hide comments' : 'show comments';
+        b.classList.toggle('hidden', !comments.size);
+      });
+    }
+    function showAll(on) {
+      shown = on;
+      paint.forEach((p, id) => p.setOpen(on && comments.has(id)));
+      updateAll();
+    }
+    allButtons.forEach((b) => b.addEventListener('click', () => {
+      showAll(!shown);
+      store(SHOWN, shown ? 'yes' : 'no');
+    }));
+    wide.addEventListener('change', () => { if (loaded && !localStorage.getItem(SHOWN)) showAll(wide.matches); });
+
     const lastSeen = localStorage.getItem(SEEN) || '';
     const isNew = (c) => author && c.at > lastSeen;
 
@@ -181,6 +207,7 @@ const LLComments = (() => {
           if (c) comments.set(id, c); else comments.delete(id);
           setDraft(null);
           if (!c) setOpen(false);
+          updateAll();
         } catch (e) {
           const what = text === null ? 'The comment is not deleted yet.' : 'Your comment is safe on this device.';
           problem = e.status === 401 || e.status === 403 || e.status === 404
@@ -233,7 +260,7 @@ const LLComments = (() => {
         toggle.classList.toggle('hidden', !loaded || (author && !c));
         if (mode === 'edit') toggle.textContent = 'Writing';
         else if (unsent) toggle.textContent = 'Not sent';
-        else toggle.textContent = c ? '1 Comment' : '+ Comment';
+        else toggle.textContent = c ? 'Comment' : '+ Comment';
         if (!loaded) return;
 
         if (mode === 'edit') return drawEditor(c);
@@ -280,7 +307,7 @@ const LLComments = (() => {
         if (mode === 'view' && !comments.has(id) && getDraft() === null) return edit();
         setOpen(true);
       });
-      paint.set(id, { draw, open: () => setOpen(true) });
+      paint.set(id, { draw, setOpen });
     }
 
     entries.forEach(setup);
@@ -289,6 +316,7 @@ const LLComments = (() => {
       comments = await decryptAll(file, key);
       loaded = true;
       paint.forEach((p) => p.draw());
+      showAll(shown);
     }
 
     const note = document.getElementById('comments-note');
@@ -312,7 +340,8 @@ const LLComments = (() => {
       if (!author) return;
       const fresh = entries.filter(({ id }) => comments.has(id) && isNew(comments.get(id)));
       if (fresh.length) {
-        fresh.forEach(({ id }) => paint.get(id).open());
+        if (wide.matches) showAll(true);
+        fresh.forEach(({ id }) => paint.get(id).setOpen(true));
         onNew(fresh.length, fresh[0].el);
       }
       const newest = [...comments.values()].reduce((m, c) => (c.at > m ? c.at : m), lastSeen);

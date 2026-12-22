@@ -186,6 +186,14 @@ button, input, textarea { font: inherit; color: inherit; }
 .c-problem, .c-bad { color: var(--bad); }
 .c-ask { color: var(--text); }
 .c-note { margin: 0 0 22px; }
+/* On phones the bar is full, so the button sits above the letter instead. */
+.page .c-all { display: none; }
+@media (max-width: 1000px) { .has-comments .bar .meta { display: none; } }
+@media (max-width: 720px) {
+  .bar .c-all { display: none; }
+  .has-comments .page { flex-direction: column; align-items: center; gap: 12px; }
+  .page .c-all { display: block; align-self: flex-end; }
+}
 @media (min-width: 1280px) {
   .has-comments { --sheet-left: max(180px, calc((100vw - 1054px) / 2)); }
   .has-comments .page { justify-content: flex-start; padding-left: var(--sheet-left); }
@@ -196,6 +204,7 @@ button, input, textarea { font: inherit; color: inherit; }
   .has-comments .entry-head .date { position: absolute; width: 84px; transform: rotate(var(--date-rotate)); }
   .has-comments .c-toggle { display: none; }
   .has-comments .comment { display: block; margin-top: 0; }
+  .comments-hidden .comment { display: none; }
   .c-add { margin-top: -6px; }
 }
 
@@ -214,7 +223,7 @@ button, input, textarea { font: inherit; color: inherit; }
 @page { size: A4; margin: 22mm 24mm; }
 @media print {
   :root, [data-theme] { --bg: #fff; --sheet: #fff; --text: #000; --heading: #000; --dim: #555; --accent: #000; --body-font: 'EB Garamond', Georgia, var(--cjk); --date-font: 'Caveat', cursive; --date-size: 18px; }
-  .bar, .rail, .pill, .ribbon, .marker, .comment, .c-toggle, .c-note { display: none !important; }
+  .bar, .rail, .pill, .ribbon, .marker, .comment, .c-toggle, .c-all, .c-note { display: none !important; }
   .page { padding: 0; }
   .sheet { max-width: none; min-height: 0; padding: 0 0 0 0; border: 0; box-shadow: none; font-size: 12pt; }
   .entry { break-inside: avoid-page; }

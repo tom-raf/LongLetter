@@ -41,6 +41,7 @@ The reader can leave one comment, of any length, beside each piece, and edit or 
 How it works:
 
 - The token is stored in `letter.json`, encrypted with the letter key. The reader's password unlocks it, so the reader needs no GitHub account.
+- A button at the top shows or hides all comments. Each device remembers the choice.
 - Anyone with the password can add, change or delete comments. Use a long password, because the locked token is public.
 - When the token expires, commenting stops. Make a new one and paste it on the same page.
 - A deleted comment leaves the page, but its encrypted copy stays in the repository history.
