@@ -14,6 +14,15 @@ const LL = (() => {
   const toB64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
   const fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
+  // Text to base64 and back, for the GitHub API.
+  function textToB64(text) {
+    const bytes = enc.encode(text);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  const b64ToText = (s) => dec.decode(fromB64(s.replace(/\s/g, '')));
+
   async function deriveKey(password, saltB64, iterations) {
     const base = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
     return crypto.subtle.deriveKey(
@@ -119,5 +128,5 @@ const LL = (() => {
     return { paper: Number(dd) + ' ' + MONTHS[m], dark: dd + '.' + mm, month: y + '-' + mm, day, long, full: long + ', ' + time };
   }
 
-  return { encryptText, unlock, newLetter, decryptEntries, saveKey, loadKey, forgetKey, fetchLetter, render, localStamp, dateLabels, MONTHS };
+  return { textToB64, b64ToText, encryptText, decryptText, unlock, newLetter, decryptEntries, saveKey, loadKey, forgetKey, fetchLetter, render, localStamp, dateLabels, MONTHS };
 })();

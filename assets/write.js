@@ -1,7 +1,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const root = document.documentElement;
-  const show = (id) => ['connect', 'setup', 'unlock', 'write'].forEach((s) => $(s).classList.toggle('hidden', s !== id));
+  const show = (id) => ['connect', 'setup', 'unlock', 'write', 'comments'].forEach((s) => $(s).classList.toggle('hidden', s !== id));
   const status = (id, msg, kind) => { $(id).textContent = msg; $(id).className = 'status' + (kind ? ' ' + kind : ''); };
 
   function setTheme(t) {
@@ -29,27 +29,19 @@
     headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opts.headers || {}) },
   });
 
-  const b64encode = (str) => {
-    const bytes = new TextEncoder().encode(str);
-    let bin = '';
-    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-    return btoa(bin);
-  };
-  const b64decode = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, '')), (c) => c.charCodeAt(0)));
-
   // Returns { letter, sha } or { letter: null } when the file does not exist yet.
   async function readLetter() {
     const res = await api('/contents/letter.json?ref=' + encodeURIComponent(cfg.branch), { cache: 'no-store' });
     if (res.status === 404) return { letter: null, sha: null };
     if (!res.ok) throw new Error('GitHub said ' + res.status + '. Check the repository name and token.');
     const j = await res.json();
-    return { letter: JSON.parse(b64decode(j.content)), sha: j.sha };
+    return { letter: JSON.parse(LL.b64ToText(j.content)), sha: j.sha };
   }
 
   async function writeLetter(letter, sha, message) {
     const res = await api('/contents/letter.json', {
       method: 'PUT',
-      body: JSON.stringify({ message, branch: cfg.branch, content: b64encode(JSON.stringify(letter, null, 1) + '\n'), ...(sha ? { sha } : {}) }),
+      body: JSON.stringify({ message, branch: cfg.branch, content: LL.textToB64(JSON.stringify(letter, null, 1) + '\n'), ...(sha ? { sha } : {}) }),
     });
     if (!res.ok) throw new Error('GitHub said ' + res.status + ' when saving.');
     return (await res.json()).content.sha;
@@ -111,6 +103,7 @@
   async function openWriter(letter) {
     entries = await LL.decryptEntries(letter, key);
     show('write');
+    $('comments-btn').classList.remove('hidden');
     updatePreview();
     $('text').focus();
   }
@@ -164,6 +157,61 @@
       status('write-status', e.message + ' Your text is still here.', 'bad');
     }
     $('add').disabled = false;
+  });
+
+  // ---- Reader comments ----
+  const commentsState = (on) => {
+    $('comments-state').textContent = on ? 'Comments are on.' : 'Comments are off.';
+    $('comments-off').classList.toggle('hidden', !on);
+    $('comments-on').textContent = on ? 'Save new token' : 'Turn on comments';
+  };
+
+  $('comments-btn').addEventListener('click', async () => {
+    show('comments');
+    status('comments-status', 'Checking…');
+    try {
+      const { letter } = await readLetter();
+      const now = await LLComments.settings(letter, key);
+      $('comments-repo').value = now ? now.repo : cfg.repo + '-comments';
+      commentsState(!!now);
+      status('comments-status', '');
+    } catch (e) { status('comments-status', e.message, 'bad'); }
+  });
+  $('comments-back').addEventListener('click', () => show('write'));
+
+  $('comments-on').addEventListener('click', async () => {
+    const repo = $('comments-repo').value.trim().replace(/^https:\/\/github\.com\//, '').replace(/\.git$/, '').replace(/\/$/, '');
+    const token = $('comments-token').value.trim();
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return status('comments-status', 'Write the repository as owner/name.', 'bad');
+    if (repo.toLowerCase() === cfg.repo.toLowerCase()) return status('comments-status', 'Use a separate repository, not the one that holds the letter.', 'bad');
+    if (!token) return status('comments-status', 'Paste the token for the comments repository.', 'bad');
+    if (token === cfg.token) return status('comments-status', 'That is your own token for the letter. Make a new one for the comments repository only.', 'bad');
+    $('comments-on').disabled = true;
+    status('comments-status', 'Checking the token…');
+    try {
+      const gh = LLComments.client(repo, token);
+      if (await gh.canWriteTo(cfg.repo, 'README.md')) throw new Error('This token can also change your letter. Make one that can only reach the comments repository.');
+      try { await gh.change(() => {}); } catch (e) { throw new Error(e.message + ' Check the repository name, and that the token has Contents: read and write on it.'); }
+      const box = await LLComments.lockSettings(key, repo, token);
+      const { letter, sha } = await readLetter();
+      letter.comments = box;
+      await writeLetter(letter, sha, 'Turn on reader comments');
+      $('comments-token').value = '';
+      commentsState(true);
+      status('comments-status', 'Comments are on. Your reader will see them in a minute or two, once GitHub Pages updates.', 'ok');
+    } catch (e) { status('comments-status', e.message, 'bad'); }
+    $('comments-on').disabled = false;
+  });
+
+  $('comments-off').addEventListener('click', async () => {
+    status('comments-status', 'Turning off…');
+    try {
+      const { letter, sha } = await readLetter();
+      delete letter.comments;
+      await writeLetter(letter, sha, 'Turn off reader comments');
+      commentsState(false);
+      status('comments-status', 'Comments are off. Delete the comments token on GitHub too, because old copies of the letter still hold it in locked form.', 'ok');
+    } catch (e) { status('comments-status', e.message, 'bad'); }
   });
 
   start();

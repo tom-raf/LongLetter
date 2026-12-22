@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>The Long Letter · Author</title>
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=3">
 <script>document.documentElement.dataset.theme = localStorage.getItem('ll:theme') || 'dark';</script>
 <style>
 .wrap { max-width: 1280px; margin: 0 auto; padding: 32px 24px 80px; }
@@ -38,6 +38,7 @@ textarea.compose { min-height: 460px; resize: vertical; padding: 32px 36px; bord
       <button type="button" data-set-theme="dark">dark</button>
       <button type="button" data-set-theme="paper">paper</button>
     </div>
+    <button type="button" class="btn hidden" id="comments-btn">comments</button>
     <button type="button" class="btn" id="settings-btn">settings</button>
   </div>
 </header>
@@ -91,7 +92,23 @@ textarea.compose { min-height: 460px; resize: vertical; padding: 32px 36px; bord
   </div>
 </main>
 
-<script src="assets/crypto.js?v=2"></script>
-<script src="assets/write.js?v=2"></script>
+<!-- 4. Reader comments -->
+<section class="panel hidden" id="comments">
+  <h1>Reader comments</h1>
+  <p class="hint" id="comments-state"></p>
+  <p class="hint">Your reader can leave one short comment beside each piece. Comments are encrypted with the letter password and kept in a repository of their own.</p>
+  <p class="hint">1. <a href="https://github.com/new" target="_blank" rel="noopener">Make a new public repository</a> for the comments.<br>2. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Make a fine-grained token</a> with access to <strong>only that repository</strong>, and <strong>Contents: read and write</strong>.<br>3. Paste both here.</p>
+  <label>Comments repository (owner/name)<input class="field" id="comments-repo" autocomplete="off"></label>
+  <label>Token for that repository<input class="field" id="comments-token" type="password" autocomplete="off"></label>
+  <p class="hint">Anyone with the letter password can use this token to add, change or delete comments. It cannot touch the letter. When the token expires, make a new one and paste it here.</p>
+  <button class="btn primary" id="comments-on" type="button">Turn on comments</button>
+  <button class="btn hidden" id="comments-off" type="button">Turn off comments</button>
+  <button class="btn" id="comments-back" type="button">Back to writing</button>
+  <p class="status" id="comments-status" role="status"></p>
+</section>
+
+<script src="assets/crypto.js?v=3"></script>
+<script src="assets/comments.js?v=3"></script>
+<script src="assets/write.js?v=3"></script>
 </body>
 </html>

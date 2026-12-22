@@ -34,6 +34,11 @@
   --body-size: 19px;
   --ui-case: none;
   --ui-spacing: 0;
+  --comment: #B8D0FF;
+  --comment-font: italic 17px/1.6 var(--body-font);
+  --comment-ui: 14px;
+  --field-line: #6F6F6F;
+  --bad: #FF8389;
   color-scheme: dark;
 }
 
@@ -58,6 +63,11 @@
   --body-size: 19px;
   --ui-case: uppercase;
   --ui-spacing: 0.16em;
+  --comment: #2A4680;
+  --comment-font: 500 24px/1.3 'Caveat', var(--cjk);
+  --comment-ui: 16px;
+  --field-line: #8F8471;
+  --bad: #A3322B;
   color-scheme: light;
 }
 
@@ -145,6 +155,50 @@ button, input, textarea { font: inherit; color: inherit; }
 [data-theme='paper'] .error { color: #A3322B; }
 .gate .small { font-family: var(--ui-font); font-size: 14px; color: var(--dim); }
 
+/* Reader comments. Below 1280px a button beside the date opens the comment under
+   its piece. From 1280px up, comments sit in the margin to the right of the sheet. */
+.has-comments .entry-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-bottom: 4px; }
+.has-comments .entry-head .date { position: static; width: auto; margin: 0; transform: none; }
+.c-toggle { min-height: 44px; padding: 0 12px; border: 1px solid var(--line); background: var(--soft); color: var(--comment); font-family: var(--ui-font); font-size: var(--comment-ui); cursor: pointer; }
+[data-theme='paper'] .c-toggle { border-radius: 22px; }
+.comment { display: none; margin-top: 10px; }
+.entry.is-open .comment { display: block; }
+.c-head, .c-top, .c-problem, .c-ask, .c-link, .c-note { font-family: var(--ui-font); font-size: var(--comment-ui); line-height: 1.6; color: var(--dim); }
+.c-top { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.c-who { color: var(--comment); }
+[data-theme='dark'] .c-who { text-transform: lowercase; }
+[data-theme='dark'] .c-who::before { content: '> '; }
+.c-head .d-dark { display: none; }
+[data-theme='dark'] .c-head .d-dark { display: inline; }
+[data-theme='dark'] .c-head .d-paper { display: none; }
+.c-new { margin-left: 8px; color: var(--accent); }
+.entry .c-text { margin: 4px 0 0; font: var(--comment-font); color: var(--comment); white-space: pre-wrap; overflow-wrap: anywhere; }
+.c-field { display: block; width: 100%; padding: 10px 12px; border: 1px solid var(--field-line); border-radius: 0; background: var(--soft); color: var(--comment); font: var(--comment-font); resize: vertical; }
+[data-theme='paper'] .c-field { border-radius: 6px; background: #FFFFFF; }
+.c-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin-top: 4px; }
+.c-top ~ .c-row, .c-problem + .c-row, .c-ask + .c-row { margin-top: 8px; }
+.c-row .btn { padding: 0 20px; }
+[data-theme='paper'] .c-row .btn { background: var(--accent); font-size: var(--comment-ui); }
+.c-link { min-height: 44px; padding: 0; border: 0; background: transparent; text-decoration: underline; text-decoration-color: var(--field-line); text-underline-offset: 5px; cursor: pointer; }
+[data-theme='dark'] .c-link, [data-theme='dark'] .c-row .btn { text-transform: lowercase; }
+.c-link:hover { color: var(--accent); }
+.entry .c-problem, .entry .c-ask { margin: 8px 0 0; }
+.c-problem, .c-bad { color: var(--bad); }
+.c-ask { color: var(--text); }
+.c-note { margin: 0 0 22px; }
+@media (min-width: 1280px) {
+  .has-comments { --sheet-left: max(180px, calc((100vw - 1054px) / 2)); }
+  .has-comments .page { justify-content: flex-start; padding-left: var(--sheet-left); }
+  .has-comments .sheet { flex: none; width: 794px; }
+  .has-comments .rail { left: calc(var(--sheet-left) - 156px); right: auto; width: 140px; }
+  .has-comments .entry { display: grid; grid-template-columns: 100% 236px; column-gap: 128px; }
+  .has-comments .entry-head { display: contents; }
+  .has-comments .entry-head .date { position: absolute; width: 84px; transform: rotate(var(--date-rotate)); }
+  .has-comments .c-toggle { display: none; }
+  .has-comments .comment { display: block; margin-top: 0; }
+  .c-add { margin-top: -6px; }
+}
+
 /* Phones */
 @media (max-width: 720px) {
   .bar { padding: 0 12px; }
@@ -160,10 +214,11 @@ button, input, textarea { font: inherit; color: inherit; }
 @page { size: A4; margin: 22mm 24mm; }
 @media print {
   :root, [data-theme] { --bg: #fff; --sheet: #fff; --text: #000; --heading: #000; --dim: #555; --accent: #000; --body-font: 'EB Garamond', Georgia, var(--cjk); --date-font: 'Caveat', cursive; --date-size: 18px; }
-  .bar, .rail, .pill, .ribbon, .marker { display: none !important; }
+  .bar, .rail, .pill, .ribbon, .marker, .comment, .c-toggle, .c-note { display: none !important; }
   .page { padding: 0; }
   .sheet { max-width: none; min-height: 0; padding: 0 0 0 0; border: 0; box-shadow: none; font-size: 12pt; }
   .entry { break-inside: avoid-page; }
+  .has-comments .entry-head { display: block; min-height: 0; }
   .date { position: static; display: block; transform: none; }
   .date .d-paper { display: inline !important; }
   .date .d-dark { display: none !important; }

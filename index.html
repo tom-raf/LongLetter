@@ -7,7 +7,7 @@
 <title>The Long Letter</title>
 <link rel="preload" href="assets/fonts/ibm-plex-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=3">
 <script>document.documentElement.dataset.theme = localStorage.getItem('ll:theme') || 'dark';</script>
 </head>
 <body>
@@ -42,6 +42,7 @@
   <article class="sheet" id="sheet">
     <div class="ribbon" aria-hidden="true"></div>
     <p class="salutation">Dear Ayo,</p>
+    <p class="c-note hidden" id="comments-note" role="status"></p>
     <div id="entries"></div>
     <p class="end">to be continued</p>
   </article>
@@ -54,7 +55,8 @@
 
 <button type="button" class="pill hidden" id="pill"></button>
 
-<script src="assets/crypto.js?v=2"></script>
-<script src="assets/reader.js?v=2"></script>
+<script src="assets/crypto.js?v=3"></script>
+<script src="assets/comments.js?v=3"></script>
+<script src="assets/reader.js?v=3"></script>
 </body>
 </html>

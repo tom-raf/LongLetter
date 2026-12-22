@@ -57,6 +57,7 @@
     const months = new Map();
     let marker = null;
     let newCount = 0;
+    const parts = [];
 
     entries.forEach((e) => {
       const isNew = lastSeen && e.id > lastSeen;
@@ -72,11 +73,14 @@
       const el = document.createElement('section');
       el.className = 'entry' + (isNew ? ' is-new' : '');
       el.id = 'e-' + e.id;
-      el.innerHTML = '<span class="date"><span class="d-paper"></span><span class="d-dark"></span></span>' + LL.render(e.text);
+      el.innerHTML = '<div class="entry-head"><span class="date"><span class="d-paper"></span><span class="d-dark"></span></span>'
+        + '<button type="button" class="c-toggle hidden" aria-expanded="false"></button></div>'
+        + '<div class="entry-text">' + LL.render(e.text) + '</div><aside class="comment" aria-label="Comment"></aside>';
       el.querySelector('.d-paper').textContent = d.paper;
       el.querySelector('.d-dark').textContent = d.dark;
       el.querySelector('.date').title = d.full;
       box.appendChild(el);
+      parts.push({ id: e.id, el });
       if (!months.has(d.month)) months.set(d.month, { id: el.id, el, count: 0, fresh: 0 });
       months.get(d.month).count++;
       if (isNew) months.get(d.month).fresh++;
@@ -149,6 +153,21 @@
       });
     }, { passive: true });
     dispatchEvent(new Event('scroll'));
+
+    // Comments load after the letter, so a slow connection never holds it up.
+    // A device with the author's GitHub token shows comments but cannot write them.
+    let author = false;
+    try { author = !!JSON.parse(localStorage.getItem('ll:gh') || '{}').token; } catch (e) { /* not the author */ }
+    LLComments.mount({
+      letter, key, entries: parts, author,
+      onNew: (count, el) => {
+        const words = count + ' new ' + (count === 1 ? 'comment' : 'comments');
+        $('meta').textContent = words;
+        pill.textContent = '↓ Jump to ' + words;
+        pill.onclick = () => { el.scrollIntoView(); pill.classList.add('hidden'); };
+        pill.classList.remove('hidden');
+      },
+    });
   }
 
   start();

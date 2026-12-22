@@ -11,6 +11,7 @@ One long letter that keeps growing. The author adds short pieces, and readers se
 - The whole letter lives in `letter.json`. Each entry is encrypted (AES-GCM, with a key made from the reader password by PBKDF2). The repository and the website never hold readable text, so the repo can stay public.
 - `index.html` is the reading page. The reader types the shared password once and the browser decrypts the letter. "Remember me" keeps the key on that device.
 - `write.html` is the author page. It encrypts your new piece in the browser and saves it to `letter.json` through the GitHub API, using a token that stays in your browser.
+- Reader comments (optional) live in `comments.json` in a second repository, encrypted with the same key. See *Reader comments* below.
 - Fonts live in `assets/fonts`, because Google Fonts is blocked in China.
 
 ## First-time setup
@@ -28,6 +29,23 @@ One long letter that keeps growing. The author adds short pieces, and readers se
 - **Write:** open `write.html`, write, press *Add to the letter*. Pages updates in about a minute.
 - **Fix a typo in an old entry:** not built yet. For now the entries can only be added.
 - **Change the password:** this means starting a new `letter.json`, so it isn't offered yet.
+
+## Reader comments
+
+The reader can leave one comment of up to 500 characters beside each piece, and edit or delete it later. Comments stay off until you turn them on:
+
+1. Make a second public repository, for example `LongLetter-comments`.
+2. Make a fine-grained token with access to **only that repository** and **Contents: Read and write**.
+3. Open `write.html`, press **comments**, and paste both. The page refuses a token that can also change the letter.
+
+How it works:
+
+- The token is stored in `letter.json`, encrypted with the letter key. The reader's password unlocks it, so the reader needs no GitHub account.
+- Anyone with the password can add, change or delete comments. Use a long password, because the locked token is public.
+- When the token expires, commenting stops. Make a new one and paste it on the same page.
+- A deleted comment leaves the page, but its encrypted copy stays in the repository history.
+- Anyone can see when comments were saved and how many there are, but not what they say.
+- The browser that holds your author token shows comments without the write buttons. To see what the reader sees, open the site in a private window.
 
 ## Reader features
 
@@ -49,4 +67,4 @@ Then open http://localhost:8080/write.html. The author page still saves to GitHu
 
 ## Notes for China
 
-github.io can be slow or blocked in mainland China. If the reader has trouble, the same files can also go on a second host (for example Cloudflare Pages with your own domain). Nothing in the site depends on GitHub except `write.html`, which only the author uses.
+github.io can be slow or blocked in mainland China. If the reader has trouble, the same files can also go on a second host (for example Cloudflare Pages with your own domain). Reading the letter does not depend on GitHub, but `write.html` and reader comments do: they need `api.github.com`. If the reader cannot reach it, the comment stays on their device and they can try again.
