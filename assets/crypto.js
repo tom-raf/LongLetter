@@ -11,16 +11,17 @@ const LL = (() => {
   // Early pieces were saved without the author's local time. They were written in the UK.
   const OLD_ENTRY_ZONE = 'Europe/London';
 
-  const toB64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
-  const fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-
-  // Text to base64 and back, for the GitHub API.
-  function textToB64(text) {
-    const bytes = enc.encode(text);
+  // In chunks, because a long text has too many bytes for one call.
+  function toB64(buf) {
+    const bytes = new Uint8Array(buf);
     let bin = '';
     for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
     return btoa(bin);
   }
+  const fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+
+  // Text to base64 and back, for the GitHub API.
+  const textToB64 = (text) => toB64(enc.encode(text));
   const b64ToText = (s) => dec.decode(fromB64(s.replace(/\s/g, '')));
 
   async function deriveKey(password, saltB64, iterations) {

@@ -1,4 +1,4 @@
-// Reader comments. One short comment per piece, encrypted with the letter key.
+// Reader comments. One comment per piece, of any length, encrypted with the letter key.
 //
 // Comments live in comments.json in a separate repository. The token that can
 // write there is stored in letter.json, encrypted with the letter key, so only
@@ -6,7 +6,6 @@
 
 const LLComments = (() => {
   const READER = 'Ayo';
-  const MAX = 500;
   const FILE = 'comments.json';
   const CACHE = 'll:comments';
   const SEEN = 'll:commentsSeen';
@@ -51,7 +50,13 @@ const LLComments = (() => {
       const r = await call('/contents/' + FILE);
       if (r.status === 404) return { file: { v: 1, comments: {} }, sha: null };
       if (!r.ok) throw fail(r.status);
-      return { file: JSON.parse(LL.b64ToText(r.body.content)), sha: r.body.sha };
+      let content = r.body.content;
+      if (r.body.encoding === 'none') { // GitHub leaves the content out above 1 MB
+        const blob = await call('/git/blobs/' + r.body.sha);
+        if (!blob.ok) throw fail(blob.status);
+        content = blob.body.content;
+      }
+      return { file: JSON.parse(LL.b64ToText(content)), sha: r.body.sha };
     }
 
     async function changeOnce(apply) {
@@ -206,20 +211,14 @@ const LLComments = (() => {
 
       function drawEditor(c) {
         const old = getDraft();
-        const label = make('label', '', 'Your comment');
-        const count = make('span');
-        const top = make('div', 'c-top');
+        const label = make('label', 'c-label', 'Your comment');
         const area = make('textarea', 'c-field');
         area.id = 'c-' + id;
-        area.maxLength = MAX;
         area.rows = 4;
         area.value = old !== null ? old : (c ? c.text : '');
         label.htmlFor = area.id;
-        const tally = () => { count.textContent = area.value.length + '/' + MAX; };
-        area.addEventListener('input', () => { setDraft(area.value); tally(); });
-        tally();
-        top.append(label, count);
-        box.append(top, area, row(
+        area.addEventListener('input', () => setDraft(area.value));
+        box.append(label, area, row(
           button('btn primary', 'Save', () => { const t = area.value.trim(); if (t) save(t); else area.focus(); }),
           button('c-link', 'Cancel', () => { setDraft(null); problem = ''; if (!comments.has(id)) setOpen(false); go('view'); })
         ));

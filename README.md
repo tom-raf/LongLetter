@@ -32,7 +32,7 @@ One long letter that keeps growing. The author adds short pieces, and readers se
 
 ## Reader comments
 
-The reader can leave one comment of up to 500 characters beside each piece, and edit or delete it later. Comments stay off until you turn them on:
+The reader can leave one comment, of any length, beside each piece, and edit or delete it later. Comments stay off until you turn them on:
 
 1. Make a second public repository, for example `LongLetterComments`.
 2. Make a fine-grained token with access to **only that repository** and **Contents: Read and write**.
