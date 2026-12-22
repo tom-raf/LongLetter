@@ -232,9 +232,9 @@ const LLComments = (() => {
         const unsent = draft !== null && draft.trim() !== '' && !(c && c.text === draft.trim());
 
         toggle.classList.toggle('hidden', !loaded || (author && !c));
-        if (mode === 'edit') toggle.textContent = 'writing';
-        else if (unsent) toggle.textContent = 'not sent';
-        else toggle.textContent = c ? '1 comment' : '+ comment';
+        if (mode === 'edit') toggle.textContent = 'Writing';
+        else if (unsent) toggle.textContent = 'Not sent';
+        else toggle.textContent = c ? '1 Comment' : '+ Comment';
         if (!loaded) return;
 
         if (mode === 'edit') return drawEditor(c);
