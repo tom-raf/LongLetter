@@ -172,7 +172,7 @@
     try {
       const { letter } = await readLetter();
       const now = await LLComments.settings(letter, key);
-      $('comments-repo').value = now ? now.repo : cfg.repo + '-comments';
+      $('comments-repo').value = now ? now.repo : cfg.repo + 'Comments';
       commentsState(!!now);
       status('comments-status', '');
     } catch (e) { status('comments-status', e.message, 'bad'); }

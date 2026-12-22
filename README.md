@@ -34,7 +34,7 @@ One long letter that keeps growing. The author adds short pieces, and readers se
 
 The reader can leave one comment of up to 500 characters beside each piece, and edit or delete it later. Comments stay off until you turn them on:
 
-1. Make a second public repository, for example `LongLetter-comments`.
+1. Make a second public repository, for example `LongLetterComments`.
 2. Make a fine-grained token with access to **only that repository** and **Contents: Read and write**.
 3. Open `write.html`, press **comments**, and paste both. The page refuses a token that can also change the letter.
 
