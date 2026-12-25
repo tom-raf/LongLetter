@@ -158,6 +158,7 @@
     // A device with the author's GitHub token shows comments but cannot write them.
     let author = false;
     try { author = !!JSON.parse(localStorage.getItem('ll:gh') || '{}').token; } catch (e) { /* not the author */ }
+    LLYearn.mount({ letter, key, author });
     LLComments.mount({
       letter, key, entries: parts, author,
       onNew: (count, el) => {

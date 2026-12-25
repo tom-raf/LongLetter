@@ -20,8 +20,9 @@ const LLComments = (() => {
     } catch (e) { /* storage full or blocked */ }
   }
 
-  // ---- Reading and writing comments.json through the GitHub API ----
-  function client(repo, token) {
+  // ---- Reading and writing one JSON file through the GitHub API ----
+  // The file is comments.json unless another one is named.
+  function client(repo, token, { name = FILE, empty = { v: 1, comments: {} }, message = 'Update comments' } = {}) {
     async function call(path, opts = {}) {
       const stop = new AbortController();
       const timer = setTimeout(() => stop.abort(), TIMEOUT);
@@ -48,8 +49,8 @@ const LLComments = (() => {
     }
 
     async function read() {
-      const r = await call('/contents/' + FILE);
-      if (r.status === 404) return { file: { v: 1, comments: {} }, sha: null };
+      const r = await call('/contents/' + name);
+      if (r.status === 404) return { file: structuredClone(empty), sha: null };
       if (!r.ok) throw fail(r.status);
       let content = r.body.content;
       if (r.body.encoding === 'none') { // GitHub leaves the content out above 1 MB
@@ -63,10 +64,10 @@ const LLComments = (() => {
     async function changeOnce(apply) {
       for (let attempt = 0; ; attempt++) {
         const { file, sha } = await read();
-        apply(file.comments);
-        const r = await call('/contents/' + FILE, {
+        await apply(file);
+        const r = await call('/contents/' + name, {
           method: 'PUT',
-          body: JSON.stringify({ message: 'Update comments', content: LL.textToB64(JSON.stringify(file, null, 1) + '\n'), ...(sha ? { sha } : {}) }),
+          body: JSON.stringify({ message, content: LL.textToB64(JSON.stringify(file, null, 1) + '\n'), ...(sha ? { sha } : {}) }),
         });
         if (r.ok) return file;
         // 409 or 422: another device saved first. Read again and reapply.
@@ -202,7 +203,7 @@ const LLComments = (() => {
           const now = new Date();
           const c = text === null ? null : { entry: id, at: now.toISOString(), local: LL.localStamp(now), text };
           const locked = c && await LL.encryptText(key, JSON.stringify(c));
-          const file = await gh.change((all) => { if (locked) all[id] = locked; else delete all[id]; });
+          const file = await gh.change((f) => { if (locked) f.comments[id] = locked; else delete f.comments[id]; });
           store(CACHE, JSON.stringify(file));
           if (c) comments.set(id, c); else comments.delete(id);
           setDraft(null);

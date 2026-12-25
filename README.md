@@ -48,6 +48,17 @@ How it works:
 - Anyone can see when comments were saved and how many there are, but not what they say.
 - The browser that holds your author token shows comments without the write buttons. To see what the reader sees, open the site in a private window.
 
+## Yearn Counter
+
+The reader presses **+ Yearn** at the top of the letter and the number beside it goes up. It works whenever reader comments are on, because it uses the same second repository and the same token.
+
+- The numbers live in `yearns.json`, encrypted with the letter key. Each device saves its own total, and the page shows the sum.
+- A run of presses is saved together, about two seconds after the last one.
+- If GitHub cannot be reached, the presses stay on the reader's device and the page tries again later. Until then the label says *Not saved yet*.
+- The browser that holds your author token shows the number without the button.
+- Other devices see the new number when they load the page. It does not change live.
+- To start again from zero, delete `yearns.json` in the comments repository, and clear the site's data on the reader's devices.
+
 ## Reader features
 
 - Each piece shows the author's date, the same for every reader in any time zone
