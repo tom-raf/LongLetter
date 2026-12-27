@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>The Long Letter · Author</title>
-<link rel="stylesheet" href="assets/style.css?v=7">
+<link rel="stylesheet" href="assets/style.css?v=8">
 <script>document.documentElement.dataset.theme = localStorage.getItem('ll:theme') || 'dark';</script>
 <style>
 .wrap { max-width: 1280px; margin: 0 auto; padding: 32px 24px 80px; }
@@ -23,6 +23,11 @@ textarea.compose { min-height: 460px; resize: vertical; padding: 32px 36px; bord
 .preview { background: var(--sheet); border: 1px solid var(--line); padding: 32px 36px 32px 112px; font-size: 17px; line-height: 1.7; min-height: 460px; }
 .preview .entry.old { opacity: 0.6; }
 .preview .entry.is-new { background: var(--soft); outline: 8px solid var(--soft); }
+.md-help { font-family: var(--ui-font); font-size: 14px; color: var(--dim); }
+.md-help summary { cursor: pointer; width: fit-content; }
+.md-help dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 20px; margin: 10px 0 0; max-height: 30vh; overflow-y: auto; }
+.md-help dt { color: var(--text); font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; white-space: nowrap; }
+.md-help dd { margin: 0; }
 .status { font-family: var(--ui-font); font-size: 14px; min-height: 1.4em; margin: 0; }
 .status.ok { color: #3E9A5C; }
 .status.bad { color: #E5484D; }
@@ -92,7 +97,21 @@ textarea.compose { min-height: 460px; resize: vertical; padding: 32px 36px; bord
   <div class="cols">
     <section class="col">
       <div class="col-head"><h1>Add to the letter</h1><span id="today"></span></div>
-      <label for="text" class="hint" style="font-family: var(--ui-font); font-size: 14px; color: var(--dim)">Write as if you are carrying on from the last line. Blank lines start new paragraphs. *italic* and **bold** work.</label>
+      <label for="text" class="hint" style="font-family: var(--ui-font); font-size: 14px; color: var(--dim)">Write as if you are carrying on from the last line. Blank lines start new paragraphs. You can use Markdown.</label>
+      <details class="md-help">
+        <summary>Markdown guide</summary>
+        <dl>
+          <dt>*italic*</dt><dd>Italic. Put one star at the start and one at the end, even over several paragraphs.</dd>
+          <dt>**bold**</dt><dd>Bold. This also works over several paragraphs.</dd>
+          <dt>~~crossed out~~</dt><dd>Crossed out</dd>
+          <dt># Heading</dt><dd>Heading. Use ## or ### for smaller ones.</dd>
+          <dt>- item</dt><dd>List. Use 1. for a numbered list.</dd>
+          <dt>&gt; words</dt><dd>Quote</dd>
+          <dt>---</dt><dd>Line across the page</dd>
+          <dt>[words](https://…)</dt><dd>Link</dd>
+          <dt>\*</dt><dd>A plain star</dd>
+        </dl>
+      </details>
       <textarea class="compose" id="text"></textarea>
       <div class="actions">
         <span id="count">0 words · draft saved on this device</span>
@@ -122,8 +141,9 @@ textarea.compose { min-height: 460px; resize: vertical; padding: 32px 36px; bord
   <p class="status" id="comments-status" role="status"></p>
 </section>
 
-<script src="assets/crypto.js?v=6"></script>
+<script src="assets/crypto.js?v=8"></script>
+<script src="assets/markdown.js?v=8"></script>
 <script src="assets/comments.js?v=7"></script>
-<script src="assets/write.js?v=7"></script>
+<script src="assets/write.js?v=8"></script>
 </body>
 </html>

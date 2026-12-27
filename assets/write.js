@@ -108,40 +108,21 @@
     $('text').focus();
   }
 
-  function entryHTML(e, cls) {
+  function entryHTML(e, cls, cursor) {
     const d = LL.dateLabels(e.local);
     const sec = document.createElement('section');
     sec.className = 'entry ' + cls;
-    sec.innerHTML = '<span class="date"><span class="d-paper"></span><span class="d-dark"></span></span>' + LL.render(e.text || ' ');
+    sec.innerHTML = '<span class="date"><span class="d-paper"></span><span class="d-dark"></span></span>' + LLMarkdown.render(e.text, cursor);
     sec.querySelector('.d-paper').textContent = d.paper;
     sec.querySelector('.d-dark').textContent = d.dark;
     return sec;
   }
 
-  // Marks the cursor's place in the text, so the preview can scroll to it.
-  // The mark goes after the last letter or star before the cursor. There it
-  // cannot split a paragraph or break *italic* and **bold**.
-  const MARK = '\uE000';
-  function withMark(text, pos) {
+  // The end of the last word before the cursor. The preview scrolls to it, so it
+  // stays with that word while you type spaces or start a new line.
+  function wordEnd(text, pos) {
     while (pos > 0 && /\s/.test(text[pos - 1])) pos--;
-    if (pos === 0) pos = text.search(/\S/);
-    while (text[pos] === '*') pos++;
-    return text.slice(0, pos) + MARK + text.slice(pos);
-  }
-
-  // Swaps the mark for an empty element and returns it.
-  function takeMark(el) {
-    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-    while (walk.nextNode()) {
-      const at = walk.currentNode.data.indexOf(MARK);
-      if (at < 0) continue;
-      const rest = walk.currentNode.splitText(at);
-      rest.deleteData(0, MARK.length);
-      const spot = document.createElement('span');
-      rest.before(spot);
-      return spot;
-    }
-    return null;
+    return pos;
   }
 
   // Scrolls only the preview box, and only when the spot is near an edge or out of sight.
@@ -171,12 +152,12 @@
     }
     let spot = null;
     if (text.trim()) {
-      const el = entryHTML({ local: LL.localStamp(new Date()), text: withMark(text, $('text').selectionEnd) }, 'is-new');
-      spot = takeMark(el);
+      const el = entryHTML({ local: LL.localStamp(new Date()), text }, 'is-new', wordEnd(text, $('text').selectionEnd));
+      spot = el.querySelector('.cursor-spot');
       p.appendChild(el);
     }
     p.scrollTop = top;
-    follow(p, spot);
+    if (spot || !text.trim()) follow(p, spot);
   }
   $('text').addEventListener('input', updatePreview);
   // Clicking or moving to another part of the text brings the preview there too.

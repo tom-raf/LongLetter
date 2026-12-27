@@ -75,7 +75,7 @@
       el.id = 'e-' + e.id;
       el.innerHTML = '<div class="entry-head"><span class="date"><span class="d-paper"></span><span class="d-dark"></span></span>'
         + '<button type="button" class="c-toggle hidden" aria-expanded="false"></button></div>'
-        + '<div class="entry-text">' + LL.render(e.text) + '</div><aside class="comment" aria-label="Comment"></aside>';
+        + '<div class="entry-text">' + LLMarkdown.render(e.text) + '</div><aside class="comment" aria-label="Comment"></aside>';
       el.querySelector('.d-paper').textContent = d.paper;
       el.querySelector('.d-dark').textContent = d.dark;
       el.querySelector('.date').title = d.full;

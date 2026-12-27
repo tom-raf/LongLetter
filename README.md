@@ -27,6 +27,7 @@ One long letter that keeps growing. The author adds short pieces, and readers se
 ## Day to day
 
 - **Write:** open `write.html`, write, press *Add to the letter*. Pages updates in about a minute.
+- **Markdown:** `*italic*`, `**bold**`, `~~crossed out~~`, headings, lists, quotes, links and `---` work. Emphasis can run over several paragraphs. The write page has a short guide.
 - **Fix a typo in an old entry:** not built yet. For now the entries can only be added.
 - **Change the password:** this means starting a new `letter.json`, so it isn't offered yet.
 

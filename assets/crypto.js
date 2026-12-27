@@ -96,16 +96,6 @@ const LL = (() => {
     return res.json();
   }
 
-  // Very small Markdown: paragraphs, line breaks, *italic*, **bold**.
-  function render(text) {
-    const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    return text.trim().split(/\n\s*\n/).map((para) => {
-      let h = esc(para.trim());
-      h = h.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>');
-      return '<p>' + h.replace(/\n/g, '<br>') + '</p>';
-    }).join('');
-  }
-
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -129,5 +119,5 @@ const LL = (() => {
     return { paper: Number(dd) + ' ' + MONTHS[m], dark: dd + '.' + mm, month: y + '-' + mm, day, long, full: long + ', ' + time };
   }
 
-  return { textToB64, b64ToText, encryptText, decryptText, unlock, newLetter, decryptEntries, saveKey, loadKey, forgetKey, fetchLetter, render, localStamp, dateLabels, MONTHS };
+  return { textToB64, b64ToText, encryptText, decryptText, unlock, newLetter, decryptEntries, saveKey, loadKey, forgetKey, fetchLetter, localStamp, dateLabels, MONTHS };
 })();
