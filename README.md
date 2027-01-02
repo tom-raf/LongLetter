@@ -28,7 +28,9 @@ One long letter that keeps growing. The author adds short pieces, and readers se
 
 - **Write:** open `write.html`, write, press *Add to the letter*. Pages updates in about a minute.
 - **Markdown:** `*italic*`, `**bold**`, `~~crossed out~~`, headings, lists, quotes, links and `---` work. Emphasis can run over several paragraphs. The write page has a short guide.
-- **Fix a typo in an old entry:** not built yet. For now the entries can only be added.
+- **Choose the date:** a new piece gets today's date. To give it an earlier one, change **Date** above the text box.
+- **Change the date of an old piece:** press **dates** at the top of `write.html`, pick the piece and the day, and save. Its comment stays with it.
+- **Fix a typo in an old entry:** not built yet. For now you can only add entries and change their dates.
 - **Change the password:** this means starting a new `letter.json`, so it isn't offered yet.
 
 ## Reader comments

@@ -69,7 +69,8 @@ const LL = (() => {
       const data = JSON.parse(await decryptText(key, e));
       out.push({ id: e.id, date: data.date, local: data.local || localStamp(new Date(data.date), OLD_ENTRY_ZONE), text: data.text });
     }
-    out.sort((a, b) => (a.date < b.date ? -1 : 1));
+    // Pieces moved to the same day share a time, so the id (when each was added) decides.
+    out.sort((a, b) => (a.date + a.id < b.date + b.id ? -1 : 1));
     return out;
   }
 
@@ -109,6 +110,15 @@ const LL = (() => {
     return p.year + '-' + p.month + '-' + p.day + 'T' + p.hour + ':' + p.minute;
   }
 
+  // The date and local stamp for a piece that belongs to the given day ('YYYY-MM-DD').
+  // Today keeps the real time. Any other day gets 23:59, so the piece comes last on that day.
+  function stampFor(day) {
+    const now = new Date();
+    const local = localStamp(now);
+    if (!day || day === local.slice(0, 10)) return { date: now.toISOString(), local };
+    return { date: new Date(day + 'T23:59:59').toISOString(), local: day + 'T23:59' };
+  }
+
   // Takes a localStamp string. Never convert it with new Date(): that brings back
   // the reader's time zone.
   function dateLabels(local) {
@@ -119,5 +129,5 @@ const LL = (() => {
     return { paper: Number(dd) + ' ' + MONTHS[m], dark: dd + '.' + mm, month: y + '-' + mm, day, long, full: long + ', ' + time };
   }
 
-  return { textToB64, b64ToText, encryptText, decryptText, unlock, newLetter, decryptEntries, saveKey, loadKey, forgetKey, fetchLetter, localStamp, dateLabels, MONTHS };
+  return { textToB64, b64ToText, encryptText, decryptText, unlock, newLetter, decryptEntries, saveKey, loadKey, forgetKey, fetchLetter, localStamp, stampFor, dateLabels, MONTHS };
 })();

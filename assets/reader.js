@@ -114,8 +114,9 @@
     $('reader').classList.remove('hidden');
     $('print').classList.remove('hidden');
 
-    // Remember the newest entry for next time.
-    if (entries.length) localStorage.setItem('ll:lastSeen', entries[entries.length - 1].id);
+    // Remember the entry that was added last. It may not be the last on the page,
+    // because the author can give an entry an earlier date.
+    if (entries.length) localStorage.setItem('ll:lastSeen', entries.map((e) => e.id).sort().pop());
 
     // Pill: jump to new entries, or continue where you left off.
     const pill = $('pill');

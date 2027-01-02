@@ -1,7 +1,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const root = document.documentElement;
-  const show = (id) => ['connect', 'setup', 'unlock', 'write', 'comments'].forEach((s) => $(s).classList.toggle('hidden', s !== id));
+  const show = (id) => ['connect', 'setup', 'unlock', 'write', 'dates', 'comments'].forEach((s) => $(s).classList.toggle('hidden', s !== id));
   const status = (id, msg, kind) => { $(id).textContent = msg; $(id).className = 'status' + (kind ? ' ' + kind : ''); };
 
   function setTheme(t) {
@@ -98,12 +98,33 @@
   // ---- Writing ----
   const DRAFT = 'll:draft';
   $('text').value = localStorage.getItem(DRAFT) || '';
-  $('today').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+  // The day for the new piece. It follows the clock until the author picks another day.
+  const DRAFT_DAY = 'll:draft-day';
+  const today = () => LL.localStamp(new Date()).slice(0, 10);
+  const goodDay = (day) => /^20\d\d-\d\d-\d\d$/.test(day) && day <= today();
+  const pickedDay = () => localStorage.getItem(DRAFT_DAY) || '';
+  function showDay() {
+    $('day').max = today();
+    $('day').value = pickedDay() || today();
+  }
+  $('day').addEventListener('change', () => {
+    const day = $('day').value;
+    if (goodDay(day) && day !== today()) localStorage.setItem(DRAFT_DAY, day);
+    else localStorage.removeItem(DRAFT_DAY);
+    status('write-status', day && !goodDay(day) ? 'Pick today or an earlier day.' : '', 'bad');
+    showDay();
+    updatePreview();
+  });
+  // A page left open overnight moves on to the new day.
+  addEventListener('focus', () => { if (!pickedDay()) showDay(); });
+  showDay();
 
   async function openWriter(letter) {
     entries = await LL.decryptEntries(letter, key);
     show('write');
     $('comments-btn').classList.remove('hidden');
+    $('dates-btn').classList.remove('hidden');
     updatePreview();
     $('text').focus();
   }
@@ -143,7 +164,8 @@
     const p = $('preview');
     const top = p.scrollTop;
     p.innerHTML = '';
-    entries.slice(-2).forEach((e) => p.appendChild(entryHTML(e, 'old')));
+    const stamp = LL.stampFor(pickedDay());
+    entries.filter((e) => e.date <= stamp.date).slice(-2).forEach((e) => p.appendChild(entryHTML(e, 'old')));
     if (!entries.length) {
       const s = document.createElement('p');
       s.className = 'salutation';
@@ -152,7 +174,7 @@
     }
     let spot = null;
     if (text.trim()) {
-      const el = entryHTML({ local: LL.localStamp(new Date()), text }, 'is-new', wordEnd(text, $('text').selectionEnd));
+      const el = entryHTML({ local: stamp.local, text }, 'is-new', wordEnd(text, $('text').selectionEnd));
       spot = el.querySelector('.cursor-spot');
       p.appendChild(el);
     }
@@ -173,19 +195,71 @@
     try {
       const { letter, sha } = await readLetter(); // re-read so nothing is lost
       const now = new Date();
-      const local = LL.localStamp(now);
+      const { date, local } = LL.stampFor(pickedDay());
       const id = now.toISOString().replace(/[-:.]/g, '').slice(0, 15) + Math.random().toString(36).slice(2, 6);
-      const box = await LL.encryptText(key, JSON.stringify({ date: now.toISOString(), local, text }));
+      const box = await LL.encryptText(key, JSON.stringify({ date, local, text }));
       letter.entries.push({ id, ...box });
       await writeLetter(letter, sha, 'Add to the letter, ' + local.slice(0, 10));
       entries = await LL.decryptEntries(letter, key);
       $('text').value = '';
+      localStorage.removeItem(DRAFT_DAY);
+      showDay();
       updatePreview();
       status('write-status', 'Added. Readers will see it in a minute or two, once GitHub Pages updates.', 'ok');
     } catch (e) {
       status('write-status', e.message + ' Your text is still here.', 'bad');
     }
     $('add').disabled = false;
+  });
+
+  // ---- Change the date of a piece ----
+  function listPieces(selected) {
+    const pick = $('dates-pick');
+    pick.innerHTML = '';
+    [...entries].reverse().forEach((e) => {
+      const o = document.createElement('option');
+      const start = e.text.replace(/[*~#>\\]/g, '').replace(/\s+/g, ' ').trim();
+      o.value = e.id;
+      o.textContent = LL.dateLabels(e.local).long + ': ' + (start.length > 40 ? start.slice(0, 40).trim() + '…' : start);
+      pick.appendChild(o);
+    });
+    if (selected) pick.value = selected;
+    $('dates-save').disabled = !entries.length;
+    showPieceDay();
+  }
+  function showPieceDay() {
+    const e = entries.find((x) => x.id === $('dates-pick').value);
+    $('dates-day').max = today();
+    $('dates-day').value = e ? e.local.slice(0, 10) : '';
+  }
+  $('dates-btn').addEventListener('click', () => { status('dates-status', ''); listPieces(); show('dates'); });
+  $('dates-back').addEventListener('click', () => { show('write'); updatePreview(); });
+  $('dates-pick').addEventListener('change', () => { status('dates-status', ''); showPieceDay(); });
+
+  $('dates-save').addEventListener('click', async () => {
+    const id = $('dates-pick').value;
+    const day = $('dates-day').value;
+    if (!goodDay(day)) return status('dates-status', 'Pick today or an earlier day.', 'bad');
+    $('dates-save').disabled = true;
+    status('dates-status', 'Saving…');
+    try {
+      const { letter, sha } = await readLetter(); // re-read so nothing is lost
+      const i = letter.entries.findIndex((e) => e.id === id);
+      if (i < 0) throw new Error('That piece is no longer in the letter.');
+      const old = (await LL.decryptEntries({ entries: [letter.entries[i]] }, key))[0];
+      if (old.local.slice(0, 10) === day) {
+        status('dates-status', 'It already has that date.');
+      } else {
+        // The id stays the same, so the reader's comment stays with the piece.
+        const data = JSON.parse(await LL.decryptText(key, letter.entries[i]));
+        letter.entries[i] = { id, ...(await LL.encryptText(key, JSON.stringify({ ...data, ...LL.stampFor(day) }))) };
+        await writeLetter(letter, sha, 'Change a date in the letter');
+        entries = await LL.decryptEntries(letter, key);
+        listPieces(id);
+        status('dates-status', 'Date changed. Readers will see it in a minute or two, once GitHub Pages updates.', 'ok');
+      }
+    } catch (e) { status('dates-status', e.message, 'bad'); }
+    $('dates-save').disabled = false;
   });
 
   // ---- Reader comments ----

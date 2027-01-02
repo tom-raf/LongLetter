@@ -14,6 +14,8 @@
 .panel label { color: var(--dim); display: flex; flex-direction: column; gap: 6px; }
 .panel .field { text-align: left; font-size: 15px; font-family: var(--ui-font); }
 .panel .hint { color: var(--dim); font-size: 14px; line-height: 1.5; margin: 0; }
+.day { display: flex; align-items: center; gap: 8px; }
+.day input { min-height: 36px; padding: 0 10px; border: 1px solid var(--line); background: var(--sheet); color: var(--text); font-family: var(--ui-font); font-size: 14px; }
 .cols { display: flex; flex-wrap: wrap; gap: 32px; }
 .col { flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
 .col-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-family: var(--ui-font); font-size: 14px; color: var(--dim); }
@@ -58,6 +60,7 @@ textarea.compose { min-height: 460px; resize: vertical; padding: 32px 36px; bord
       <button type="button" data-set-theme="dark">dark</button>
       <button type="button" data-set-theme="paper">paper</button>
     </div>
+    <button type="button" class="btn hidden" id="dates-btn">dates</button>
     <button type="button" class="btn hidden" id="comments-btn">comments</button>
     <button type="button" class="btn" id="settings-btn">settings</button>
   </div>
@@ -96,7 +99,7 @@ textarea.compose { min-height: 460px; resize: vertical; padding: 32px 36px; bord
 <main class="wrap hidden" id="write">
   <div class="cols">
     <section class="col">
-      <div class="col-head"><h1>Add to the letter</h1><span id="today"></span></div>
+      <div class="col-head"><h1>Add to the letter</h1><label class="day">Date <input type="date" id="day"></label></div>
       <label for="text" class="hint" style="font-family: var(--ui-font); font-size: 14px; color: var(--dim)">Write as if you are carrying on from the last line. Blank lines start new paragraphs. You can use Markdown.</label>
       <details class="md-help">
         <summary>Markdown guide</summary>
@@ -126,7 +129,18 @@ textarea.compose { min-height: 460px; resize: vertical; padding: 32px 36px; bord
   </div>
 </main>
 
-<!-- 4. Reader comments -->
+<!-- 4. Change the date of a piece -->
+<section class="panel hidden" id="dates">
+  <h1>Change a date</h1>
+  <p class="hint">The piece moves to its new place in the letter and becomes the last one on that day. Its comment stays with it.</p>
+  <label>Piece<select class="field" id="dates-pick"></select></label>
+  <label>Date<input class="field" id="dates-day" type="date"></label>
+  <button class="btn primary" id="dates-save" type="button">Save the date</button>
+  <button class="btn" id="dates-back" type="button">Back to writing</button>
+  <p class="status" id="dates-status" role="status"></p>
+</section>
+
+<!-- 5. Reader comments -->
 <section class="panel hidden" id="comments">
   <h1>Reader comments</h1>
   <p class="hint" id="comments-state"></p>
@@ -141,9 +155,9 @@ textarea.compose { min-height: 460px; resize: vertical; padding: 32px 36px; bord
   <p class="status" id="comments-status" role="status"></p>
 </section>
 
-<script src="assets/crypto.js?v=8"></script>
+<script src="assets/crypto.js?v=9"></script>
 <script src="assets/markdown.js?v=8"></script>
 <script src="assets/comments.js?v=7"></script>
-<script src="assets/write.js?v=8"></script>
+<script src="assets/write.js?v=9"></script>
 </body>
 </html>
